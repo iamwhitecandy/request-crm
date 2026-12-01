@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RequestCRM — Interactive Demo</title>
+  <link rel="icon" type="image/svg+xml" href="../public/favicon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    [data-col] { transition: background-color 120ms ease; }
+    .tab-active { border-color: #4f46e5; color: #111827; }
+    .tab-idle { border-color: transparent; color: #6b7280; }
+    .tab-idle:hover { border-color: #d1d5db; color: #374151; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-900 antialiased min-h-screen font-sans">
+
+  <!-- Demo Notice Ribbon -->
+  <div class="bg-indigo-950 text-indigo-100 text-xs px-4 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span data-i18n-html="ribbonText">
+        <strong>Interactive Demo — RequestCRM</strong> (local browser data, no backend required) · Early anonymized snapshot
+      </span>
+      <div class="flex items-center gap-3">
+        <div class="inline-flex items-center rounded-md bg-indigo-900/90 border border-indigo-700/70 p-0.5 text-[11px] font-semibold" role="group" aria-label="Language switcher">
+          <button type="button" data-lang="en" class="lang-btn px-2 py-0.5 rounded transition bg-white text-indigo-950 shadow-sm">EN</button>
+          <button type="button" data-lang="ru" class="lang-btn px-2 py-0.5 rounded transition text-indigo-200 hover:text-white">RU</button>
+        </div>
+        <a href="https://github.com/iamwhitecandy/request-crm" data-i18n="ribbonRepo" class="underline hover:text-white font-medium whitespace-nowrap">GitHub Repository →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Navigation (matches resources/views/layouts/navigation.blade.php) -->
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 gap-4">
+        <div class="flex items-center overflow-x-auto">
+          <button type="button" data-route="welcome" class="shrink-0 flex items-center gap-2.5 mr-6 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" class="block h-9 w-9">
+              <rect width="64" height="64" rx="14" fill="#4F46E5"/>
+              <rect x="14" y="16" width="36" height="8" rx="3" fill="#FFFFFF"/>
+              <rect x="14" y="29" width="24" height="7" rx="3" fill="#C7D2FE"/>
+              <rect x="14" y="41" width="30" height="7" rx="3" fill="#C7D2FE"/>
+            </svg>
+            <span class="font-bold text-gray-900 text-sm hidden sm:inline">RequestCRM</span>
+          </button>
+
+          <div class="flex space-x-4 h-16 items-stretch whitespace-nowrap text-xs sm:text-sm font-medium">
+            <button type="button" data-route="manager-table" data-i18n="navManagerTable" class="nav-link inline-flex items-center px-1 border-b-2 transition">Manager Table</button>
+            <button type="button" data-route="app-show" data-i18n="navAppShow" class="nav-link inline-flex items-center px-1 border-b-2 transition">Request Card</button>
+            <button type="button" data-route="manager-board" data-i18n="navManagerBoard" class="nav-link inline-flex items-center px-1 border-b-2 transition">My Board</button>
+            <button type="button" data-route="client-dash" data-i18n="navClientDash" class="nav-link inline-flex items-center px-1 border-b-2 transition">My Requests</button>
+            <button type="button" data-route="app-create" data-i18n="navAppCreate" class="nav-link inline-flex items-center px-1 border-b-2 transition">New Request</button>
+            <button type="button" data-route="admin-panel" data-i18n="navAdminPanel" class="nav-link inline-flex items-center px-1 border-b-2 transition">Admin Panel</button>
+            <button type="button" data-route="admin-users" data-i18n="navAdminUsers" class="nav-link inline-flex items-center px-1 border-b-2 transition">Users</button>
+          </div>
+        </div>
+
+        <div class="hidden xl:flex items-center gap-2 text-xs text-gray-600 shrink-0 whitespace-nowrap">
+          <span data-i18n="navRoleBadge" class="inline-flex items-center px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold">Admin / Manager</span>
+          <span data-i18n="navUserName" class="font-medium text-gray-800">Alex Miller</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Header Bar -->
+  <header id="page-header-bar" class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <div id="page-header-left"></div>
+      <div id="page-header-right"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="py-8">
+
+    <!-- 1. MANAGER TABLE (admin/dashboard.blade.php) -->
+    <section id="view-manager-table" class="view-section max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white shadow-sm sm:rounded-lg">
+        <div class="p-6 text-gray-900">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <h3 data-i18n="mgrTableTitle" class="text-xl font-bold text-indigo-700">All Incoming Requests</h3>
+            <span data-i18n="mgrTableHint" class="text-xs text-gray-500">Click "Open" on any row to inspect its request card</span>
+          </div>
+
+          <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 mb-4 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+            <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto">
+              <input id="mgr-search" type="text" data-i18n-placeholder="mgrSearchPlaceholder" placeholder="Search (Name, Phone, Client Code)" class="border border-gray-300 rounded-md px-3 py-2 text-sm w-64 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <select id="mgr-status-filter" class="border border-gray-300 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="" data-i18n="allStatuses">All Statuses</option>
+                <option value="pending" data-status-opt="pending">Pending</option>
+                <option value="approved" data-status-opt="approved">Approved</option>
+                <option value="rejected" data-status-opt="rejected">Rejected</option>
+                <option value="special" data-status-opt="special">Special</option>
+              </select>
+              <button id="mgr-reset-filter" type="button" data-i18n="resetFilters" class="text-gray-500 text-sm hover:underline">Reset filters</button>
+            </div>
+
+            <div class="relative">
+              <button id="col-setup-btn" type="button" data-i18n="colSetupBtn" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-50 text-sm font-bold flex items-center gap-2 shadow-sm whitespace-nowrap">
+                Columns (32) ▾
+              </button>
+              <div id="col-setup-panel" class="hidden absolute right-0 mt-2 w-64 max-h-[60vh] overflow-y-auto bg-white rounded-md shadow-2xl border border-gray-200 z-40 p-4">
+                <div class="flex justify-between items-center border-b pb-2 mb-2">
+                  <h4 data-i18n="colSetupTitle" class="text-xs font-bold text-gray-500 uppercase">Display (drag-and-drop):</h4>
+                  <button id="col-reset-btn" type="button" data-i18n="colResetBtn" class="text-xs text-indigo-600 hover:underline">Reset</button>
+                </div>
+                <div id="col-checkboxes" class="space-y-1 text-sm"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border border-gray-200 sm:rounded-lg overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 text-sm whitespace-nowrap" id="applicationsTable">
+              <thead class="bg-gray-100">
+                <tr id="mgr-thead-row"></tr>
+              </thead>
+              <tbody id="mgr-tbody" class="bg-white divide-y divide-gray-200"></tbody>
+            </table>
+          </div>
+          <p data-i18n-html="mgrTableFooter" class="mt-3 text-xs text-gray-500">All 33 columns are available (scroll horizontally) with drag-and-drop reordering and visibility saved to <code>localStorage</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. APPLICATION SHOW + CHAT (application/show.blade.php) -->
+    <section id="view-app-show" class="view-section hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Tabs -->
+      <div class="flex border-b border-gray-200 mb-6 bg-white rounded-t-lg px-4 pt-4 shadow-sm">
+        <button id="show-tab-details" type="button" data-i18n="tabDetails" class="w-1/2 py-4 px-1 text-center border-b-2 font-medium text-sm transition">Request Details</button>
+        <button id="show-tab-chat" type="button" class="w-1/2 py-4 px-1 text-center border-b-2 font-medium text-sm transition flex items-center justify-center gap-2">
+          <span data-i18n="tabChat">Manager Chat</span>
+          <span id="show-unread-badge" class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">2</span>
+        </button>
+      </div>
+
+      <div id="show-flash" class="hidden mb-5 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm font-medium text-green-800 shadow-sm"></div>
+
+      <!-- Details Pane -->
+      <div id="show-pane-details">
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
+          <div class="p-6">
+            <div id="show-status-banner" class="border-l-4 p-4 mb-6 rounded-r-lg flex justify-between items-center">
+              <p data-i18n="requestStatus" class="text-sm font-bold uppercase tracking-wider">Request Status</p>
+              <div id="show-status-text" class="text-sm font-black uppercase"></div>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-8">
+              <div class="flex-shrink-0 mx-auto md:mx-0">
+                <div class="w-40 h-40 bg-indigo-50 border-4 border-white shadow-md rounded-lg flex flex-col items-center justify-center text-indigo-400">
+                  <svg class="w-12 h-12 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <span data-i18n="attachment" class="text-xs font-medium text-indigo-500">Attachment</span>
+                </div>
+              </div>
+              <div class="flex-grow space-y-4">
+                <div>
+                  <span data-i18n="labelFullName" class="text-gray-500 text-xs uppercase font-bold block">Full Name</span>
+                  <span id="show-summary-name" class="font-bold text-xl text-gray-900"></span>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                  <div><span data-i18n="labelRequestType" class="text-gray-500 font-bold block">Request Type</span> <span id="show-summary-type"></span></div>
+                  <div><span data-i18n="labelSubjectShort" class="text-gray-500 font-bold block">Subject</span> <span id="show-summary-subject"></span></div>
+                  <div><span data-i18n="labelPhone" class="text-gray-500 font-bold block">Phone</span> <span id="show-summary-phone"></span></div>
+                  <div><span class="text-gray-500 font-bold block">Telegram</span> <span id="show-summary-telegram"></span></div>
+                  <div><span data-i18n="labelClientCode" class="text-gray-500 font-bold block">Client Code</span> <span id="show-summary-code"></span></div>
+                  <div><span data-i18n="labelSubmitted" class="text-gray-500 font-bold block">Submitted</span> <span id="show-summary-date"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timer Widget -->
+        <div class="bg-white border border-indigo-100 rounded-lg shadow-sm p-4 mb-4 flex flex-wrap items-center gap-4">
+          <div class="flex flex-col">
+            <span data-i18n="timerTitle" class="text-xs text-gray-500 uppercase font-bold mb-1">My Time on Request</span>
+            <span class="text-3xl font-mono font-bold text-indigo-700" id="work-timer-display">00:12:34</span>
+          </div>
+          <button id="btn-work-start" type="button" data-i18n="timerStart" class="bg-green-600 text-white px-7 py-3 rounded-lg text-base font-bold hover:bg-green-700 transition">Start Work</button>
+          <button id="btn-work-pause" type="button" data-i18n="timerPause" class="hidden bg-yellow-500 text-white px-7 py-3 rounded-lg text-base font-bold hover:bg-yellow-600 transition">Pause</button>
+          <span class="text-sm text-gray-500 font-medium" id="work-timer-status">Paused</span>
+        </div>
+
+        <!-- Manager Controls Block -->
+        <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 mb-8 shadow-sm sm:rounded-r-lg space-y-4">
+          <h3 data-i18n="controlsHeading" class="font-bold text-indigo-700 uppercase">Request Controls</h3>
+
+          <div class="rounded-lg border border-indigo-100 bg-white p-3">
+            <p data-i18n="assignedManagers" class="text-xs font-bold text-gray-500 uppercase mb-2">Assigned Managers</p>
+            <div id="show-workers-badges" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border border-indigo-100 bg-white p-4">
+            <div id="show-export-time" class="text-sm text-gray-700"></div>
+            <button id="btn-export-sheets" type="button" data-i18n="exportBtn" class="inline-flex items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow hover:bg-emerald-700">
+              Export to Sheet
+            </button>
+          </div>
+
+          <form id="manager-update-form" class="bg-white p-6 rounded-lg shadow-md border border-indigo-100 space-y-6">
+            <h3 data-i18n="managerPanelHeading" class="text-xl font-bold border-b pb-2 text-indigo-700">Manager Panel</h3>
+
+            <div class="flex flex-wrap items-end justify-between gap-4 border-b border-gray-200 pb-4">
+              <div class="w-full md:w-1/3">
+                <label data-i18n="requestStatus" class="block text-sm font-bold text-gray-700 mb-1">Request Status</label>
+                <select name="status" class="w-full border border-gray-300 rounded-md px-3 py-2 shadow-sm bg-yellow-50 font-bold text-sm">
+                  <option value="pending" data-status-opt="pending">Pending</option>
+                  <option value="approved" data-status-opt="approved">Approved</option>
+                  <option value="rejected" data-status-opt="rejected">Rejected</option>
+                  <option value="special" data-status-opt="special">Special</option>
+                </select>
+              </div>
+              <div id="manager-autosave-status" class="text-sm text-gray-500 font-medium">Autosave enabled</div>
+            </div>
+
+            <div>
+              <h4 data-i18n="secClientDetails" class="font-semibold text-gray-700 mb-3">Client Details</h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-md">
+                <div><label data-i18n="labelFullName" class="block text-xs text-gray-500 uppercase mb-1">Full Name</label><input type="text" name="full_name" class="w-full text-sm border border-gray-300 rounded-md px-2.5 py-1.5 bg-white"></div>
+                <div><label data-i18n="labelPhone" class="block text-xs text-gray-500 uppercase mb-1">Phone</label><input type="text" name="phone" class="w-full text-sm border border-gray-300 rounded-md px-2.5 py-1.5 bg-white"></div>
+                <div><label class="block text-xs text-gray-500 uppercase mb-1">Telegram</label><input type="text" name="telegram" class="w-full text-sm border border-gray-300 rounded-md px-2.5 py-1.5 bg-white"></div>
+                <div><label data-i18n="labelSubject" class="block text-xs text-gray-500 uppercase mb-1">Subject</label><input type="text" name="subject" class="w-full text-sm border border-gray-300 rounded-md px-2.5 py-1.5 bg-white"></div>
+                <div><label data-i18n="labelClientCode" class="block text-xs text-gray-500 uppercase mb-1">Client Code</label><input type="text" name="client_code" class="w-full text-sm border border-gray-300 rounded-md px-2.5 py-1.5 bg-white"></div>
+                <div><label data-i18n="labelCompany" class="block text-xs text-gray-500 uppercase mb-1">Company</label><input type="text" name="company_name" class="w-full text-sm border border-gray-300 rounded-md px-2.5 py-1.5 bg-white"></div>
+              </div>
+            </div>
+
+            <div>
+              <h4 data-i18n="secContactsBilling" class="font-semibold text-gray-700 mb-3">Contacts &amp; Billing</h4>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div><label data-i18n="labelContactEmail" class="block text-xs text-gray-500 uppercase mb-1">Contact Email</label><input type="email" name="contact_email" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm"></div>
+                <div><label data-i18n="labelSecondaryEmail" class="block text-xs text-gray-500 uppercase mb-1">Secondary Email</label><input type="email" name="secondary_email" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm"></div>
+                <div><label data-i18n="labelContractNo" class="block text-xs text-gray-500 uppercase mb-1">Contract No.</label><input type="text" name="account_number" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm font-mono"></div>
+                <div><label data-i18n="labelExternalLink" class="block text-xs text-gray-500 uppercase mb-1">External Link</label><input type="url" name="external_url" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm text-blue-600"></div>
+                <div><label data-i18n="labelBudget" class="block text-xs text-gray-500 uppercase mb-1">Budget</label><input type="text" name="budget_limit" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm"></div>
+                <div><label data-i18n="labelPayment" class="block text-xs text-gray-500 uppercase mb-1">Payment</label><input type="text" name="payment_status" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm"></div>
+                <div><label data-i18n="labelAmount" class="block text-xs text-gray-500 uppercase mb-1">Amount</label><input type="text" name="price" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm"></div>
+                <div><label data-i18n="labelCurrency" class="block text-xs text-gray-500 uppercase mb-1">Currency</label><input type="text" name="currency" data-i18n-placeholder="currencyPlaceholder" placeholder="USD / EUR / GBP" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm"></div>
+              </div>
+            </div>
+
+            <div>
+              <h4 data-i18n="secProcessing" class="font-semibold text-gray-700 mb-3">Processing Parameters</h4>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-blue-50 p-4 rounded-md">
+                <div>
+                  <label data-i18n="labelSource" class="block text-xs text-gray-500 uppercase mb-1">Source</label>
+                  <select name="source_channel" data-dict="source_channel" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm bg-white"></select>
+                </div>
+                <div>
+                  <label data-i18n="labelDepartment" class="block text-xs text-gray-500 uppercase mb-1">Department</label>
+                  <select name="department" data-dict="department" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm bg-white"></select>
+                </div>
+                <div><label data-i18n="labelExternalRef" class="block text-xs text-gray-500 uppercase mb-1">External ID</label><input type="text" name="external_ref" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm bg-white"></div>
+                <div>
+                  <label data-i18n="labelTier" class="block text-xs text-gray-500 uppercase mb-1">Tier</label>
+                  <select name="service_tier" data-dict="service_tier" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm bg-white"></select>
+                </div>
+                <div><label data-i18n="labelRegion" class="block text-xs text-gray-500 uppercase mb-1">Region</label><input type="text" name="region" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm bg-white"></div>
+                <div><label data-i18n="labelBatch" class="block text-xs text-gray-500 uppercase mb-1">Batch / Group</label><input type="text" name="batch_code" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm bg-white"></div>
+                <div class="md:col-span-2">
+                  <label data-i18n="labelStage" class="block text-xs text-gray-500 uppercase mb-1">Stage</label>
+                  <select name="stage" data-dict="stage" class="w-full border border-gray-300 rounded-md px-2.5 py-1.5 text-sm bg-white"></select>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 data-i18n="secAutoFields" class="font-semibold text-gray-700 mb-3">Auto-populated Fields</h4>
+              <div id="show-autofields" class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-md text-sm"></div>
+            </div>
+
+            <div>
+              <label data-i18n="secNotes" class="block text-sm font-bold text-gray-700 mb-1">Additional Notes</label>
+              <div class="mb-2 flex flex-wrap items-center gap-2">
+                <button type="button" id="save-template-btn" data-i18n="saveTemplateBtn" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-emerald-100 text-emerald-700 hover:bg-emerald-200">Save current note</button>
+                <div id="templates-list" class="flex flex-wrap gap-2"></div>
+              </div>
+              <textarea id="additional-info-textarea" name="additional_info" rows="3" class="w-full border border-gray-300 rounded-md p-2.5 text-sm shadow-sm"></textarea>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Chat Pane -->
+      <div id="show-pane-chat" class="hidden mb-8">
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg h-[520px] flex flex-col border border-gray-100">
+          <div id="chat-messages" class="flex-1 p-6 overflow-y-auto bg-gray-50 flex flex-col gap-3"></div>
+          <div class="p-4 bg-white border-t border-gray-200">
+            <form id="demo-chat-form" class="flex gap-2 items-center">
+              <input id="demo-chat-input" type="text" data-i18n-placeholder="chatPlaceholder" placeholder="Type a message and press Enter..." class="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:border-indigo-500 focus:outline-none" autocomplete="off" />
+              <button type="submit" data-i18n="chatSend" class="bg-indigo-600 text-white rounded-full px-5 py-2 text-sm font-semibold hover:bg-indigo-700 transition">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MANAGER BOARD (manager/board.blade.php) -->
+    <section id="view-manager-board" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="board-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- 4. CLIENT DASHBOARD (dashboard.blade.php) -->
+    <section id="view-client-dash" class="view-section hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div id="client-cards"></div>
+    </section>
+
+    <!-- 5. CREATE APPLICATION (application/create.blade.php) -->
+    <section id="view-app-create" class="view-section hidden max-w-xl mx-auto px-4 py-4">
+      <div class="relative py-3">
+        <div class="hidden sm:block absolute inset-0 bg-gradient-to-r from-indigo-300 to-indigo-600 shadow-lg transform -rotate-3 rounded-3xl"></div>
+        <div class="relative px-6 py-8 bg-white shadow-lg rounded-3xl sm:p-10">
+          <div class="max-w-md mx-auto">
+            <div class="flex flex-col items-center mb-5 space-y-2">
+              <div class="bg-indigo-600 p-3 rounded-full text-white shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-7 h-7">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375h-2.625A3.375 3.375 0 004.125 5.625v12.75c0 1.864 1.511 3.375 3.375 3.375h12.75c1.864 0 3.375-1.511 3.375-3.375z" />
+                </svg>
+              </div>
+              <h2 data-i18n="createTitle" class="text-2xl font-bold text-gray-900">New Request</h2>
+              <p data-i18n="createSubtitle" class="text-gray-500 text-center text-sm">Fill out the details — the request will appear in the demo table immediately</p>
+            </div>
+            <form id="demo-create-form" class="space-y-4 text-sm">
+              <div>
+                <label data-i18n="labelRequestType" class="block font-medium text-gray-700 mb-1">Request Type</label>
+                <select name="type" data-dict="type" data-no-empty="true" class="w-full px-3 py-2 border border-gray-300 rounded-md"></select>
+              </div>
+              <div>
+                <label data-i18n="labelFullName" class="block font-medium text-gray-700 mb-1">Full Name</label>
+                <input name="full_name" required data-i18n-placeholder="createNamePlaceholder" placeholder="John Carter" class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+              <div>
+                <label data-i18n="labelClientCode" class="block font-medium text-gray-700 mb-1">Client Code</label>
+                <input name="client_code" placeholder="CL-000145" class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+              <div>
+                <label data-i18n="labelPhoneNumber" class="block font-medium text-gray-700 mb-1">Phone Number</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <input name="country_code" value="+43" class="px-3 py-2 border border-gray-300 rounded-md" />
+                  <input name="phone" required placeholder="555 000 00 00" class="col-span-2 px-3 py-2 border border-gray-300 rounded-md" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-medium text-gray-700 mb-1">Telegram</label>
+                <input name="telegram" placeholder="@username" class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+              <div>
+                <label data-i18n="labelContactEmail" class="block font-medium text-gray-700 mb-1">Contact Email</label>
+                <input name="contact_email" type="email" placeholder="name@example.com" class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+              <div>
+                <label data-i18n="labelSubject" class="block font-medium text-gray-700 mb-1">Subject</label>
+                <input name="subject" required data-i18n-placeholder="createSubjectPlaceholder" placeholder="Brief summary of the request" class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+              <div class="pt-2 flex gap-3">
+                <button type="button" data-route="client-dash" data-i18n="btnBack" class="w-1/2 py-2.5 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium">← Back</button>
+                <button type="submit" data-i18n="btnSubmitRequest" class="w-1/2 py-2.5 rounded-md bg-indigo-600 text-white hover:bg-indigo-700 font-bold shadow">Submit Request</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ADMIN PANEL (admin/panel.blade.php) -->
+    <section id="view-admin-panel" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white shadow-sm sm:rounded-lg p-6">
+          <p data-i18n="statTotalAccounts" class="text-sm text-gray-500">Total Accounts</p>
+          <p class="text-2xl font-bold text-gray-800" id="stat-users-count">24</p>
+        </div>
+        <div class="bg-white shadow-sm sm:rounded-lg p-6">
+          <p data-i18n="statManagers" class="text-sm text-gray-500">Managers</p>
+          <p class="text-2xl font-bold text-indigo-700">6</p>
+        </div>
+        <div class="bg-white shadow-sm sm:rounded-lg p-6">
+          <p data-i18n="statAdmins" class="text-sm text-gray-500">Administrators</p>
+          <p class="text-2xl font-bold text-emerald-700">2</p>
+        </div>
+      </div>
+
+      <div class="bg-white shadow-sm sm:rounded-lg p-5">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between mb-4">
+          <h3 data-i18n="summaryStatsTitle" class="text-base font-semibold text-gray-900">Summary Statistics</h3>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="admin-scope" class="border border-gray-300 rounded-md px-2.5 py-1.5">
+              <option value="all" data-i18n="scopeAll">All Managers</option>
+              <option value="alex" data-i18n="scopeAlex">Manager: Alex Miller</option>
+              <option value="anna" data-i18n="scopeAnna">Manager: Anna Weber</option>
+            </select>
+            <select id="admin-mode" class="border border-gray-300 rounded-md px-2.5 py-1.5">
+              <option value="day" data-i18n="modeDay">By Day</option>
+              <option value="month" data-i18n="modeMonth">By Month</option>
+              <option value="applications" data-i18n="modeApps">By Request</option>
+            </select>
+            <input type="date" value="2026-11-01" class="border border-gray-300 rounded-md px-2 py-1.5" />
+            <input type="date" value="2026-11-30" class="border border-gray-300 rounded-md px-2 py-1.5" />
+          </div>
+        </div>
+
+        <div class="mb-4 flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-700"><span data-i18n="pillScope">Scope:</span> <b id="stat-mode-pill">All</b></span>
+          <span class="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-700"><span data-i18n="pillTotal">Total:</span> <b>84</b></span>
+          <span class="px-2.5 py-1 rounded-md bg-green-100 text-green-700"><span data-i18n="pillApproved">Approved:</span> <b>58</b></span>
+          <span class="px-2.5 py-1 rounded-md bg-red-100 text-red-700"><span data-i18n="pillRejected">Rejected:</span> <b>14</b></span>
+          <span class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-700"><span data-i18n="pillPending">Pending:</span> <b>12</b></span>
+          <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-700"><span data-i18n="pillConv">Conv.:</span> <b>69.0%</b></span>
+        </div>
+
+        <div id="admin-stats-table-wrap" class="border border-gray-100 rounded-md overflow-x-auto"></div>
+      </div>
+
+      <div class="bg-white shadow-sm sm:rounded-lg p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 data-i18n="userMgmtTitle" class="text-lg font-semibold text-gray-900">User Management</h3>
+          <p data-i18n="userMgmtDesc" class="text-sm text-gray-600 mt-1">Create or remove accounts and manage manager permissions.</p>
+        </div>
+        <button type="button" data-route="admin-users" data-i18n="userMgmtBtn" class="inline-flex items-center px-4 py-2 bg-indigo-600 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700">
+          Open Section
+        </button>
+      </div>
+    </section>
+
+    <!-- 7. ADMIN USERS (admin/users/index.blade.php) -->
+    <section id="view-admin-users" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div class="bg-white shadow-sm sm:rounded-lg p-6">
+        <h3 data-i18n="createAccountTitle" class="text-lg font-semibold text-gray-900 mb-4">Create Account</h3>
+        <form id="demo-user-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div><label data-i18n="labelName" class="block text-gray-700 font-medium mb-1">Name</label><input name="name" required data-i18n-placeholder="userNamePlaceholder" placeholder="Elena Fischer" class="w-full border border-gray-300 rounded-md px-3 py-2" /></div>
+          <div><label class="block text-gray-700 font-medium mb-1">Email</label><input name="email" type="email" required placeholder="elena@example.com" class="w-full border border-gray-300 rounded-md px-3 py-2" /></div>
+          <div><label data-i18n="labelPassword" class="block text-gray-700 font-medium mb-1">Password</label><input name="password" type="password" value="demo12345" class="w-full border border-gray-300 rounded-md px-3 py-2" /></div>
+          <div class="flex items-center pt-5">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input name="is_manager" type="checkbox" checked class="rounded border-gray-300 text-indigo-600" />
+              <span data-i18n="grantManagerNow" class="text-gray-700">Grant manager role immediately</span>
+            </label>
+          </div>
+          <div class="md:col-span-2">
+            <button type="submit" data-i18n="btnCreate" class="px-4 py-2 bg-gray-800 text-white rounded-md text-xs font-semibold uppercase tracking-widest hover:bg-gray-700">Create</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white shadow-sm sm:rounded-lg p-6">
+        <h3 data-i18n="usersListTitle" class="text-lg font-semibold text-gray-900 mb-4">Users</h3>
+        <div class="overflow-x-auto border border-gray-200 rounded-lg">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-50 text-gray-600">
+              <tr>
+                <th class="px-4 py-3 text-left">ID</th>
+                <th data-i18n="thName" class="px-4 py-3 text-left">Name</th>
+                <th class="px-4 py-3 text-left">Email</th>
+                <th data-i18n="thManager" class="px-4 py-3 text-left">Manager</th>
+                <th data-i18n="thAdmin" class="px-4 py-3 text-left">Admin</th>
+                <th data-i18n="thActions" class="px-4 py-3 text-left">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="demo-users-tbody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. WELCOME (welcome.blade.php) -->
+    <section id="view-welcome" class="view-section hidden max-w-md mx-auto px-4 py-16">
+      <div class="bg-white p-10 rounded-xl shadow-lg text-center space-y-4">
+        <h1 data-i18n="welcomeTitle" class="text-2xl font-bold text-gray-800">Welcome</h1>
+        <p data-i18n="welcomeDesc" class="text-gray-500 text-sm">Client request intake and processing system.</p>
+        <div class="pt-2">
+          <button type="button" data-route="manager-table" data-i18n="welcomeBtn" class="bg-indigo-600 text-white px-6 py-3 rounded-md font-bold hover:bg-indigo-700 transition">Go to Requests</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const I18N = {
+      en: {
+        pageTitle: 'RequestCRM — Interactive Demo',
+        ribbonText: '<strong>Interactive Demo — RequestCRM</strong> (local browser data, no backend required) · Early anonymized snapshot',
+        ribbonRepo: 'GitHub Repository →',
+        navManagerTable: 'Manager Table',
+        navAppShow: 'Request Card',
+        navManagerBoard: 'My Board',
+        navClientDash: 'My Requests',
+        navAppCreate: 'New Request',
+        navAdminPanel: 'Admin Panel',
+        navAdminUsers: 'Users',
+        navRoleBadge: 'Admin / Manager',
+        navUserName: 'Alex Miller',
+        headerManagerTable: 'Manager Workspace',
+        headerRequestPrefix: 'Request',
+        headerBackToTable: '← Back to Table',
+        headerManagerBoard: 'My Board — Active Requests',
+        headerClientDash: 'My Requests',
+        headerNewRequestBtn: '+ New Request',
+        headerAdminPanel: 'Admin Panel',
+        headerAdminUsers: 'User Accounts',
+        mgrTableTitle: 'All Incoming Requests',
+        mgrTableHint: 'Click "Open" on any row to inspect its request card',
+        mgrSearchPlaceholder: 'Search (Name, Phone, Client Code)',
+        allStatuses: 'All Statuses',
+        resetFilters: 'Reset filters',
+        colSetupBtn: 'Columns (32) ▾',
+        colSetupTitle: 'Display (drag-and-drop):',
+        colResetBtn: 'Reset',
+        mgrTableFooter: 'All 33 columns are available (scroll horizontally) with drag-and-drop reordering and visibility saved to <code>localStorage</code>.',
+        colActions: 'Actions',
+        btnOpen: 'Open',
+        btnOpenArrow: 'Open →',
+        linkText: 'Link',
+        tabDetails: 'Request Details',
+        tabChat: 'Manager Chat',
+        requestStatus: 'Request Status',
+        attachment: 'Attachment',
+        labelFullName: 'Full Name',
+        labelRequestType: 'Request Type',
+        labelSubjectShort: 'Subject',
+        labelSubject: 'Subject',
+        labelPhone: 'Phone',
+        labelPhoneNumber: 'Phone Number',
+        labelClientCode: 'Client Code',
+        labelSubmitted: 'Submitted',
+        labelCompany: 'Company',
+        labelContactEmail: 'Contact Email',
+        labelSecondaryEmail: 'Secondary Email',
+        labelContractNo: 'Contract No.',
+        labelExternalLink: 'External Link',
+        labelBudget: 'Budget',
+        labelPayment: 'Payment',
+        labelAmount: 'Amount',
+        labelCurrency: 'Currency',
+        currencyPlaceholder: 'USD / EUR / GBP',
+        labelSource: 'Source',
+        labelDepartment: 'Department',
+        labelExternalRef: 'External ID',
+        labelTier: 'Tier',
+        labelRegion: 'Region',
+        labelBatch: 'Batch / Group',
+        labelStage: 'Stage',
+        timerTitle: 'My Time on Request',
+        timerStart: 'Start Work',
+        timerPause: 'Pause',
+        timerRunning: 'In Progress',
+        timerPaused: 'Paused',
+        controlsHeading: 'Request Controls',
+        assignedManagers: 'Assigned Managers',
+        noActiveSessions: 'No active work sessions yet',
+        workerActive: 'active',
+        workerPaused: 'paused',
+        lastExportPrefix: 'Last Google Sheets export:',
+        notExported: 'Not exported to Google Sheets yet',
+        exportBtn: 'Export to Sheet',
+        exportFlash: 'Demo: row synchronized with Google Sheets ("Requests" worksheet).',
+        managerPanelHeading: 'Manager Panel',
+        autosaveEnabled: 'Autosave enabled',
+        autosaveSaved: 'Saved (locally)',
+        secClientDetails: 'Client Details',
+        secContactsBilling: 'Contacts & Billing',
+        secProcessing: 'Processing Parameters',
+        secAutoFields: 'Auto-populated Fields',
+        secNotes: 'Additional Notes',
+        saveTemplateBtn: 'Save current note',
+        templatePrompt: 'Template name:',
+        autoCurrentManager: 'Current Manager',
+        autoStageDate: 'Stage Date',
+        autoProcessedDate: 'Processed Date',
+        autoTime: 'Time',
+        autoFirstManager: 'First Manager',
+        autoFirstExport: 'First Export',
+        chatEmpty: 'Send the first message...',
+        chatPlaceholder: 'Type a message and press Enter...',
+        chatSend: 'Send',
+        chatCurrentManagerAuthor: 'Manager: Alex Miller',
+        boardActiveBadge: 'In Progress',
+        notSpecified: 'Not specified',
+        createTitle: 'New Request',
+        createSubtitle: 'Fill out the details — the request will appear in the demo table immediately',
+        createNamePlaceholder: 'John Carter',
+        createSubjectPlaceholder: 'Brief summary of the request',
+        btnBack: '← Back',
+        btnSubmitRequest: 'Submit Request',
+        statTotalAccounts: 'Total Accounts',
+        statManagers: 'Managers',
+        statAdmins: 'Administrators',
+        summaryStatsTitle: 'Summary Statistics',
+        scopeAll: 'All Managers',
+        scopeAlex: 'Manager: Alex Miller',
+        scopeAnna: 'Manager: Anna Weber',
+        scopePillAll: 'All',
+        scopePillIndividual: 'Individual',
+        scopeShortAlex: 'Alex',
+        scopeShortAnna: 'Anna',
+        modeDay: 'By Day',
+        modeMonth: 'By Month',
+        modeApps: 'By Request',
+        pillScope: 'Scope:',
+        pillTotal: 'Total:',
+        pillApproved: 'Approved:',
+        pillRejected: 'Rejected:',
+        pillPending: 'Pending:',
+        pillConv: 'Conv.:',
+        statPeriod: 'Period',
+        statDate: 'Date',
+        statTotalSum: 'Total (sum)',
+        statTotalAvg: 'Total (avg)',
+        statOkSum: 'Approved (sum)',
+        statOkAvg: 'Approved (avg)',
+        statFailSum: 'Rejected (sum)',
+        statFailAvg: 'Rejected (avg)',
+        statInWork: 'Pending',
+        statAvgTime: 'Avg Time / Req',
+        statConv: 'Conv.',
+        statAssignee: 'Assignee',
+        statTimeByMgr: 'Time by Manager',
+        statReqTime: 'Total Time',
+        userMgmtTitle: 'User Management',
+        userMgmtDesc: 'Create or remove accounts and manage manager permissions.',
+        userMgmtBtn: 'Open Section',
+        createAccountTitle: 'Create Account',
+        labelName: 'Name',
+        userNamePlaceholder: 'Elena Fischer',
+        labelPassword: 'Password',
+        grantManagerNow: 'Grant manager role immediately',
+        btnCreate: 'Create',
+        usersListTitle: 'Users',
+        thName: 'Name',
+        thManager: 'Manager',
+        thAdmin: 'Admin',
+        thActions: 'Actions',
+        roleRevoke: 'Revoke',
+        roleGrant: 'Grant',
+        yes: 'Yes',
+        protected: 'Protected',
+        btnDelete: 'Delete',
+        welcomeTitle: 'Welcome',
+        welcomeDesc: 'Client request intake and processing system.',
+        welcomeBtn: 'Go to Requests'
+      },
+      ru: {
+        pageTitle: 'RequestCRM — Интерактивное демо',
+        ribbonText: '<strong>Интерактивное демо RequestCRM</strong> — автономный предпросмотр интерфейсов на локальных данных в браузере (бэкенд не требуется). Ранняя обезличенная версия.',
+        ribbonRepo: 'Репозиторий на GitHub →',
+        navManagerTable: 'Панель менеджера',
+        navAppShow: 'Карточка заявки',
+        navManagerBoard: 'Моя доска',
+        navClientDash: 'Мои заявки',
+        navAppCreate: 'Новая заявка',
+        navAdminPanel: 'Админ-панель',
+        navAdminUsers: 'Пользователи',
+        navRoleBadge: 'Админ / Менеджер',
+        navUserName: 'Алексей Смирнов',
+        headerManagerTable: 'Кабинет менеджера',
+        headerRequestPrefix: 'Заявка',
+        headerBackToTable: '← К таблице',
+        headerManagerBoard: 'Моя доска — активные заявки',
+        headerClientDash: 'Мои заявки',
+        headerNewRequestBtn: '+ Подать новую',
+        headerAdminPanel: 'Админ-панель',
+        headerAdminUsers: 'Управление аккаунтами',
+        mgrTableTitle: 'Все поступающие заявки',
+        mgrTableHint: 'Нажмите «Открыть» в любой строке, чтобы перейти к её карточке',
+        mgrSearchPlaceholder: 'Поиск (ФИО, Телефон, Код клиента)',
+        allStatuses: 'Все статусы',
+        resetFilters: 'Сбросить фильтры',
+        colSetupBtn: 'Настройка столбцов (32) ▾',
+        colSetupTitle: 'Отображать (drag-and-drop):',
+        colResetBtn: 'Сбросить',
+        mgrTableFooter: 'В таблице доступны все 33 столбца (прокрутите по горизонтали) с перетаскиванием и сохранением видимости в <code>localStorage</code>.',
+        colActions: 'Действия',
+        btnOpen: 'Открыть',
+        btnOpenArrow: 'Открыть →',
+        linkText: 'Ссылка',
+        tabDetails: 'Детали заявки',
+        tabChat: 'Чат с менеджером',
+        requestStatus: 'Статус заявки',
+        attachment: 'Вложение',
+        labelFullName: 'ФИО',
+        labelRequestType: 'Тип заявки',
+        labelSubjectShort: 'Тема',
+        labelSubject: 'Тема заявки',
+        labelPhone: 'Телефон',
+        labelPhoneNumber: 'Номер телефона',
+        labelClientCode: 'Код клиента',
+        labelSubmitted: 'Дата подачи',
+        labelCompany: 'Компания',
+        labelContactEmail: 'Контактный Email',
+        labelSecondaryEmail: 'Доп. Email',
+        labelContractNo: 'Номер договора',
+        labelExternalLink: 'Внешняя ссылка',
+        labelBudget: 'Бюджет',
+        labelPayment: 'Оплата',
+        labelAmount: 'Сумма',
+        labelCurrency: 'Валюта',
+        currencyPlaceholder: 'USD / EUR / RUB',
+        labelSource: 'Источник',
+        labelDepartment: 'Направление',
+        labelExternalRef: 'Внешний ID',
+        labelTier: 'Тариф',
+        labelRegion: 'Регион',
+        labelBatch: 'Группа / Партия',
+        labelStage: 'Этап',
+        timerTitle: 'Моё время на заявке',
+        timerStart: 'Обрабатывать',
+        timerPause: 'Пауза',
+        timerRunning: 'В обработке',
+        timerPaused: 'На паузе',
+        controlsHeading: 'Управление заявкой',
+        assignedManagers: 'Менеджеры на заявке',
+        noActiveSessions: 'Пока никто не открыл сессию',
+        workerActive: 'активен',
+        workerPaused: 'на паузе',
+        lastExportPrefix: 'Последняя выгрузка в Google Sheets:',
+        notExported: 'Не выгружено в Google Sheets',
+        exportBtn: 'Перенести в таблицу',
+        exportFlash: 'Демо: строка синхронизирована с Google Sheets (лист «Заявки»).',
+        managerPanelHeading: 'Панель менеджера',
+        autosaveEnabled: 'Автосохранение включено',
+        autosaveSaved: 'Сохранено (локально)',
+        secClientDetails: 'Данные клиента',
+        secContactsBilling: 'Контакты и расчёты',
+        secProcessing: 'Параметры обработки',
+        secAutoFields: 'Автозаполняемые поля',
+        secNotes: 'Доп. информация',
+        saveTemplateBtn: 'Сохранить текущий текст',
+        templatePrompt: 'Название заготовки:',
+        autoCurrentManager: 'Текущий менеджер',
+        autoStageDate: 'Дата этапа',
+        autoProcessedDate: 'Дата обработки',
+        autoTime: 'Время',
+        autoFirstManager: 'Первый менеджер',
+        autoFirstExport: 'Первая выгрузка',
+        chatEmpty: 'Напишите первое сообщение...',
+        chatPlaceholder: 'Напишите сообщение и нажмите Enter...',
+        chatSend: 'Отправить',
+        chatCurrentManagerAuthor: 'Менеджер: Алексей Смирнов',
+        boardActiveBadge: 'В работе',
+        notSpecified: 'Не указан',
+        createTitle: 'Новая заявка',
+        createSubtitle: 'Заполните данные — заявка сразу появится в демо-таблице',
+        createNamePlaceholder: 'Иванов Иван Иванович',
+        createSubjectPlaceholder: 'Краткая тема обращения',
+        btnBack: '← Назад',
+        btnSubmitRequest: 'Отправить заявку',
+        statTotalAccounts: 'Всего аккаунтов',
+        statManagers: 'Менеджеров',
+        statAdmins: 'Администраторов',
+        summaryStatsTitle: 'Сводная статистика',
+        scopeAll: 'Общая статистика',
+        scopeAlex: 'Менеджер: Алексей Смирнов',
+        scopeAnna: 'Менеджер: Анна Ковалёва',
+        scopePillAll: 'Общая',
+        scopePillIndividual: 'Индивидуально',
+        scopeShortAlex: 'Алексей',
+        scopeShortAnna: 'Анна',
+        modeDay: 'По дням',
+        modeMonth: 'По месяцам',
+        modeApps: 'По анкетам',
+        pillScope: 'Режим:',
+        pillTotal: 'Всего:',
+        pillApproved: 'Ок:',
+        pillRejected: 'Отк.:',
+        pillPending: 'В раб.:',
+        pillConv: 'Конв.:',
+        statPeriod: 'Период',
+        statDate: 'Дата',
+        statTotalSum: 'Всего (сумма)',
+        statTotalAvg: 'Всего (ср.)',
+        statOkSum: 'Удачно (сумма)',
+        statOkAvg: 'Удачно (ср.)',
+        statFailSum: 'Неудачно (сумма)',
+        statFailAvg: 'Неудачно (ср.)',
+        statInWork: 'В раб.',
+        statAvgTime: 'Ср. время/анкета',
+        statConv: 'Конв.',
+        statAssignee: 'Ответственный',
+        statTimeByMgr: 'Время по менеджерам',
+        statReqTime: 'Время на анкету',
+        userMgmtTitle: 'Управление пользователями',
+        userMgmtDesc: 'Создание/удаление аккаунтов и управление статусом менеджера.',
+        userMgmtBtn: 'Открыть раздел',
+        createAccountTitle: 'Создать аккаунт',
+        labelName: 'Имя',
+        userNamePlaceholder: 'Елена Морозова',
+        labelPassword: 'Пароль',
+        grantManagerNow: 'Сразу выдать статус менеджера',
+        btnCreate: 'Создать',
+        usersListTitle: 'Пользователи',
+        thName: 'Имя',
+        thManager: 'Менеджер',
+        thAdmin: 'Админ',
+        thActions: 'Действия',
+        roleRevoke: 'Снять',
+        roleGrant: 'Выдать',
+        yes: 'Да',
+        protected: 'Защищен',
+        btnDelete: 'Удалить',
+        welcomeTitle: 'Добро пожаловать',
+        welcomeDesc: 'Система приёма и обработки клиентских заявок.',
+        welcomeBtn: 'Перейти к заявкам'
+      }
+    };
+
+    const STATUS_COLORS = {
+      pending: 'bg-yellow-50 border-yellow-400 text-yellow-800',
+      approved: 'bg-green-50 border-green-500 text-green-800',
+      rejected: 'bg-red-50 border-red-500 text-red-800',
+      special: 'bg-purple-50 border-purple-500 text-purple-800'
+    };
+
+    const DICTS = {
+      status: {
+        pending: { en: 'Pending', ru: 'На рассмотрении' },
+        approved: { en: 'Approved', ru: 'Одобрено' },
+        rejected: { en: 'Rejected', ru: 'Отклонено' },
+        special: { en: 'Special', ru: 'Особый' }
+      },
+      type: {
+        standard: { en: 'Standard', ru: 'Стандарт' },
+        priority: { en: 'Priority', ru: 'Приоритет' },
+        custom: { en: 'Custom', ru: 'Индивидуальная' }
+      },
+      source_channel: {
+        website: { en: 'Website', ru: 'Сайт' },
+        partner_a: { en: 'Partner A', ru: 'Партнёр A' },
+        partner_b: { en: 'Partner B', ru: 'Партнёр B' },
+        ads: { en: 'Paid Ads', ru: 'Реклама' },
+        referral: { en: 'Referral', ru: 'Рекомендация' },
+        direct: { en: 'Direct Inquiry', ru: 'Прямое обращение' }
+      },
+      department: {
+        sales: { en: 'Sales', ru: 'Отдел продаж' },
+        support: { en: 'Support', ru: 'Поддержка' },
+        account_mgmt: { en: 'Account Management', ru: 'Сопровождение' },
+        logistics: { en: 'Logistics', ru: 'Логистика' },
+        b2b: { en: 'B2B', ru: 'B2B' },
+        finance: { en: 'Finance', ru: 'Финансы' }
+      },
+      service_tier: {
+        basic: { en: 'Basic', ru: 'Базовый' },
+        standard: { en: 'Standard', ru: 'Стандарт' },
+        business: { en: 'Business', ru: 'Бизнес' },
+        premium: { en: 'Premium', ru: 'Премиум' },
+        enterprise: { en: 'Enterprise', ru: 'Корпоративный' }
+      },
+      stage: {
+        new: { en: 'New', ru: 'Новая' },
+        review: { en: 'In Review', ru: 'В проверке' },
+        awaiting_client: { en: 'Awaiting Client', ru: 'Ожидает ответа клиента' },
+        approval: { en: 'In Approval', ru: 'На согласовании' },
+        docs_prep: { en: 'Preparing Documents', ru: 'Подготовка документов' },
+        ready: { en: 'Ready for Delivery', ru: 'Готово к выдаче' },
+        completed: { en: 'Completed', ru: 'Завершено' },
+        archived: { en: 'Archived', ru: 'Архив' },
+        client_declined: { en: 'Client Declined', ru: 'Отказ клиента' }
+      }
+    };
+
+    const COLUMNS_I18N = {
+      en: {
+        workers: 'Active', id: 'ID', date: 'Created', type: 'Type', status: 'Status',
+        name: 'Full Name', client_code: 'Client Code', phone: 'Phone', subject: 'Subject', company_name: 'Company',
+        manager: 'Manager', first_manager: 'First Manager', source_channel: 'Source', department: 'Department',
+        external_ref: 'External ID', service_tier: 'Tier', region: 'Region', budget_limit: 'Budget',
+        processed_date: 'Processed Date', processed_time: 'Time', first_time: 'First Export',
+        contact_email: 'Email', secondary_email: 'Secondary Email', batch_code: 'Batch', account_number: 'Contract No.',
+        external_url: 'Link', stage: 'Stage', stage_date: 'Stage Date', payment_status: 'Payment',
+        price: 'Amount', currency: 'Currency', info: 'Notes'
+      },
+      ru: {
+        workers: 'В работе', id: 'ID', date: 'Дата создания', type: 'Тип', status: 'Статус',
+        name: 'ФИО', client_code: 'Код клиента', phone: 'Телефон', subject: 'Тема', company_name: 'Компания',
+        manager: 'Менеджер', first_manager: 'Первый менеджер', source_channel: 'Источник', department: 'Направление',
+        external_ref: 'Внешний ID', service_tier: 'Тариф', region: 'Регион', budget_limit: 'Бюджет',
+        processed_date: 'Дата обработки', processed_time: 'Время', first_time: 'Первая выгрузка',
+        contact_email: 'Email', secondary_email: 'Доп. Email', batch_code: 'Группа', account_number: 'Номер договора',
+        external_url: 'Ссылка', stage: 'Этап', stage_date: 'Дата этапа', payment_status: 'Оплата',
+        price: 'Сумма', currency: 'Валюта', info: 'Доп. инф.'
+      }
+    };
+
+    const COLUMN_KEYS = Object.keys(COLUMNS_I18N.en);
+
+    let currentLang = 'en';
+
+    const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    const colLabel = (key) => (COLUMNS_I18N[currentLang] && COLUMNS_I18N[currentLang][key]) || key;
+    const dictLabel = (dictName, key) => {
+      if (!key) return '—';
+      const entry = DICTS[dictName] && DICTS[dictName][key];
+      return entry ? entry[currentLang] : key;
+    };
+    const L = (v) => {
+      if (v && typeof v === 'object' && ('en' in v || 'ru' in v)) {
+        return v[currentLang] ?? v.en ?? v.ru ?? '';
+      }
+      return v ?? '';
+    };
+    const setL = (obj, key, val) => {
+      if (obj[key] && typeof obj[key] === 'object' && ('en' in obj[key] || 'ru' in obj[key])) {
+        obj[key][currentLang] = val;
+      } else {
+        obj[key] = val;
+      }
+    };
+    const esc = (str) => String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    const state = {
+      route: 'manager-table',
+      subtab: 'details',
+      selectedAppId: 142,
+      timerRunning: false,
+      timerHandle: null,
+      templates: [
+        {
+          name: { en: 'awaiting_docs', ru: 'ожидаем_документы' },
+          text: { en: 'Awaiting signed documents from the client.', ru: 'Ожидаем подписанные документы от клиента.' }
+        },
+        {
+          name: { en: 'proposal_sent', ru: 'кп_отправлено' },
+          text: { en: 'Commercial proposal sent to the contact email.', ru: 'Коммерческое предложение отправлено на контактный email.' }
+        }
+      ],
+      users: [
+        { id: 1, name: { en: 'Alex Miller', ru: 'Алексей Смирнов' }, email: 'admin@example.com', is_manager: true, is_admin: true },
+        { id: 2, name: { en: 'Anna Weber', ru: 'Анна Ковалёва' }, email: 'anna@example.com', is_manager: true, is_admin: false },
+        { id: 3, name: { en: 'John Carter', ru: 'Иван Петров' }, email: 'client@example.com', is_manager: false, is_admin: false }
+      ],
+      applications: [
+        {
+          id: 142, created_at: '28.11.2026 14:20', type: 'standard', status: 'pending',
+          full_name: { en: 'John Carter', ru: 'Петров Иван Сергеевич' },
+          client_code: 'CL-000142', phone: '+1 555 234 56 78',
+          telegram: { en: '@j_carter', ru: '@ivan_demo' },
+          subject: { en: 'Corporate tier onboarding', ru: 'Подключение корпоративного тарифа' },
+          company_name: { en: 'NorthLogix Ltd.', ru: 'ООО «СеверЛогистик»' },
+          manager: { en: 'Alex Miller', ru: 'Алексей Смирнов' },
+          first_manager: { en: 'Anna Weber', ru: 'Анна Ковалёва' },
+          source_channel: 'website', department: 'b2b', external_ref: 'EXT-9012', service_tier: 'business',
+          region: 'EU-Central', budget_limit: '5 000', processed_date: '28.11.2026', processed_time: '14:45',
+          first_time: '28.11.2026 14:30', sheet_exported_at: '28.11.2026 14:45',
+          contact_email: 'client@example.com', secondary_email: 'billing@example.com', batch_code: 'Q4-B2B',
+          account_number: 'CTR-2026-0842', external_url: 'https://docs.example.com/142',
+          stage: 'approval', stage_date: '28.11.2026',
+          payment_status: { en: 'Invoiced', ru: 'Счёт выставлен' },
+          price: '1 200', currency: 'USD',
+          additional_info: { en: 'Client requested a 12-month quote with monthly billing.', ru: 'Клиент запросил расчёт на 12 месяцев с помесячной оплатой.' },
+          unread: 2, timerSeconds: 754, activeWork: true,
+          workers: [
+            { name: { en: 'Anna Weber', ru: 'Анна Ковалёва' }, active: true },
+            { name: { en: 'Alex Miller', ru: 'Алексей Смирнов' }, active: false }
+          ],
+          messages: [
+            {
+              author: { en: 'Client', ru: 'Пользователь' }, own: false, manager: false,
+              body: {
+                en: 'Hello! I submitted a request for the corporate tier and attached our company details.',
+                ru: 'Добрый день! Отправил заявку на корпоративный тариф и приложил реквизиты.'
+              },
+              time: '14:21'
+            },
+            {
+              author: { en: 'Manager: Alex Miller', ru: 'Менеджер: Алексей Смирнов' }, own: true, manager: true,
+              body: {
+                en: 'Hello! We received your request, reviewing the details and will prepare a quote within an hour.',
+                ru: 'Здравствуйте! Получили заявку, проверяем данные и подготовим расчёт в течение часа.'
+              },
+              time: '14:25'
+            },
+            {
+              author: { en: 'Client', ru: 'Пользователь' }, own: false, manager: false,
+              body: {
+                en: 'Thanks! Could you also confirm whether payment in EUR is possible?',
+                ru: 'Спасибо! Подскажите, возможна ли оплата в EUR?'
+              },
+              time: '14:28'
+            }
+          ]
+        },
+        {
+          id: 141, created_at: '28.11.2026 11:05', type: 'priority', status: 'approved',
+          full_name: { en: 'Maria Lindner', ru: 'Соколова Мария Андреевна' },
+          client_code: 'CL-000141', phone: '+49 30 901820',
+          telegram: { en: '@m_lindner', ru: '@m_sokolova' },
+          subject: { en: 'Annual contract renewal', ru: 'Продление годового договора' },
+          company_name: 'NordTech GmbH',
+          manager: { en: 'Anna Weber', ru: 'Анна Ковалёва' },
+          first_manager: { en: 'Anna Weber', ru: 'Анна Ковалёва' },
+          source_channel: 'partner_a', department: 'account_mgmt', external_ref: 'EXT-8995', service_tier: 'premium',
+          region: 'DACH', budget_limit: '12 000', processed_date: '28.11.2026', processed_time: '12:10',
+          first_time: '28.11.2026 11:30', sheet_exported_at: '28.11.2026 12:10',
+          contact_email: { en: 'm.lindner@example.com', ru: 'm.sokolova@example.com' },
+          secondary_email: '', batch_code: 'Q4-ENT',
+          account_number: 'CTR-2026-0839', external_url: 'https://docs.example.com/141',
+          stage: 'completed', stage_date: '28.11.2026',
+          payment_status: { en: 'Paid', ru: 'Оплачено' },
+          price: '3 500', currency: 'EUR',
+          additional_info: { en: 'Agreement signed with no revisions.', ru: 'Договор подписан без правок.' },
+          unread: 0, timerSeconds: 552, activeWork: false,
+          workers: [],
+          messages: [
+            {
+              author: { en: 'Client', ru: 'Пользователь' }, own: false, manager: false,
+              body: { en: 'We have uploaded the signed scan of the agreement.', ru: 'Направили подписанный скан договора.' },
+              time: '11:40'
+            },
+            {
+              author: { en: 'Manager: Anna Weber', ru: 'Менеджер: Анна Ковалёва' }, own: true, manager: true,
+              body: { en: 'Great, the status has been updated to "Approved".', ru: 'Отлично, статус обновлён на «Одобрено».' },
+              time: '12:08'
+            }
+          ]
+        },
+        {
+          id: 140, created_at: '27.11.2026 17:40', type: 'custom', status: 'special',
+          full_name: { en: 'Daniel Novak', ru: 'Волков Дмитрий Олегович' },
+          client_code: 'CL-000140', phone: '+48 22 100 20 30',
+          telegram: { en: '@d_novak', ru: '@d_volkov' },
+          subject: { en: 'Custom API integration', ru: 'Индивидуальная интеграция API' },
+          company_name: 'Baltic Retail Sp. z o.o.',
+          manager: { en: 'Alex Miller', ru: 'Алексей Смирнов' },
+          first_manager: { en: 'Alex Miller', ru: 'Алексей Смирнов' },
+          source_channel: 'referral', department: 'sales', external_ref: 'EXT-8970', service_tier: 'enterprise',
+          region: 'PL', budget_limit: '8 500', processed_date: '27.11.2026', processed_time: '18:15',
+          first_time: '27.11.2026 18:15', sheet_exported_at: null,
+          contact_email: { en: 'd.novak@example.com', ru: 'd.volkov@example.com' },
+          secondary_email: 'it@example.com', batch_code: 'Q4-API',
+          account_number: 'CTR-2026-0835', external_url: '',
+          stage: 'docs_prep', stage_date: '28.11.2026',
+          payment_status: { en: '50% Deposit', ru: 'Предоплата 50%' },
+          price: '4 250', currency: 'EUR',
+          additional_info: { en: 'Requires SLA sign-off from the engineering team.', ru: 'Требуется согласование SLA с технической командой.' },
+          unread: 1, timerSeconds: 1443, activeWork: false,
+          workers: [{ name: { en: 'Alex Miller', ru: 'Алексей Смирнов' }, active: false }],
+          messages: [
+            {
+              author: { en: 'Client', ru: 'Пользователь' }, own: false, manager: false,
+              body: { en: 'We need webhook integration into our internal accounting system.', ru: 'Нужна интеграция вебхуков в нашу учётную систему.' },
+              time: '17:45'
+            }
+          ]
+        },
+        {
+          id: 139, created_at: '27.11.2026 10:15', type: 'standard', status: 'rejected',
+          full_name: { en: 'Stefan Gruber', ru: 'Громов Сергей Викторович' },
+          client_code: 'CL-000139', phone: '+1 415 800 12 34',
+          telegram: '',
+          subject: { en: 'One-time audit', ru: 'Разовый аудит' },
+          company_name: '—',
+          manager: { en: 'Anna Weber', ru: 'Анна Ковалёва' },
+          first_manager: { en: 'Anna Weber', ru: 'Анна Ковалёва' },
+          source_channel: 'ads', department: 'support', external_ref: '', service_tier: 'basic',
+          region: 'US-West', budget_limit: '300', processed_date: '27.11.2026', processed_time: '10:50',
+          first_time: '27.11.2026 10:50', sheet_exported_at: '27.11.2026 10:50',
+          contact_email: { en: 's.gruber@example.com', ru: 's.gromov@example.com' },
+          secondary_email: '', batch_code: 'Q4-SMB',
+          account_number: '', external_url: '',
+          stage: 'client_declined', stage_date: '27.11.2026', payment_status: '—',
+          price: '', currency: 'USD',
+          additional_info: { en: 'Client postponed the task to next quarter.', ru: 'Клиент отложил задачу на следующий квартал.' },
+          unread: 0, timerSeconds: 310, activeWork: false,
+          workers: [],
+          messages: []
+        }
+      ]
+    };
+
+    const fmtSec = (s) => {
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const sec = String(s % 60).padStart(2, '0');
+      return `${h}:${m}:${sec}`;
+    };
+
+    let visibleCols = [...COLUMN_KEYS];
+    let colOrder = [...COLUMN_KEYS];
+
+    function currentApp() {
+      return state.applications.find(a => a.id === state.selectedAppId) || state.applications[0];
+    }
+
+    function populateDictSelects() {
+      document.querySelectorAll('select[data-dict]').forEach(sel => {
+        const dictName = sel.dataset.dict;
+        const noEmpty = sel.dataset.noEmpty === 'true';
+        const prev = sel.value;
+        const entries = Object.entries(DICTS[dictName] || {});
+        let html = noEmpty ? '' : '<option value="">—</option>';
+        entries.forEach(([k, labels]) => {
+          html += `<option value="${esc(k)}">${esc(labels[currentLang])}</option>`;
+        });
+        sel.innerHTML = html;
+        if (prev && (prev === '' || (DICTS[dictName] && prev in DICTS[dictName]))) {
+          sel.value = prev;
+        }
+      });
+
+      document.querySelectorAll('option[data-status-opt]').forEach(opt => {
+        opt.textContent = dictLabel('status', opt.dataset.statusOpt);
+      });
+    }
+
+    function applyStaticI18n() {
+      document.documentElement.lang = currentLang;
+      document.title = t('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        el.innerHTML = t(el.dataset.i18nHtml);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder));
+      });
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === currentLang;
+        btn.className = 'lang-btn px-2 py-0.5 rounded transition ' +
+          (active ? 'bg-white text-indigo-950 shadow-sm' : 'text-indigo-200 hover:text-white');
+      });
+
+      populateDictSelects();
+      initColumnSetup();
+    }
+
+    function setLanguage(lang, updateUrl = true) {
+      currentLang = lang === 'ru' ? 'ru' : 'en';
+      if (updateUrl) {
+        try {
+          const url = new URL(location.href);
+          url.searchParams.set('lang', currentLang);
+          history.replaceState(null, '', url.toString());
+        } catch (_) {}
+      }
+      applyStaticI18n();
+      navigate(state.route, state.subtab);
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLanguage(btn.dataset.lang, true));
+    });
+
+    function setHeader(title, subtitle = '', rightHtml = '') {
+      document.getElementById('page-header-left').innerHTML =
+        `<h2 class="font-semibold text-xl text-gray-800 leading-tight">${esc(title)}</h2>` +
+        (subtitle ? `<p class="text-sm text-gray-500 mt-0.5">${esc(subtitle)}</p>` : '');
+      document.getElementById('page-header-right').innerHTML = rightHtml;
+    }
+
+    function navigate(route, subtab = null) {
+      state.route = route;
+      if (subtab) state.subtab = subtab;
+      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+      const el = document.getElementById('view-' + route);
+      if (el) el.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const active = btn.dataset.route === route;
+        btn.classList.toggle('tab-active', active);
+        btn.classList.toggle('tab-idle', !active);
+      });
+
+      const bar = document.getElementById('page-header-bar');
+      bar.classList.toggle('hidden', route === 'welcome' || route === 'app-create');
+
+      if (route === 'manager-table') {
+        setHeader(t('headerManagerTable'));
+        renderManagerTable();
+      } else if (route === 'app-show') {
+        const app = currentApp();
+        setHeader(
+          `${t('headerRequestPrefix')} #${app.id}: ${L(app.full_name)}`,
+          L(app.contact_email) || 'client@example.com',
+          `<button type="button" onclick="navigate('manager-table')" class="text-gray-500 hover:text-gray-700 text-sm font-bold">${esc(t('headerBackToTable'))}</button>`
+        );
+        renderAppShow(subtab || 'details');
+      } else if (route === 'manager-board') {
+        setHeader(t('headerManagerBoard'));
+        renderManagerBoard();
+      } else if (route === 'client-dash') {
+        setHeader(
+          t('headerClientDash'),
+          '',
+          `<button type="button" onclick="navigate('app-create')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded text-sm">${esc(t('headerNewRequestBtn'))}</button>`
+        );
+        renderClientDash();
+      } else if (route === 'admin-panel') {
+        setHeader(t('headerAdminPanel'));
+        renderAdminStats();
+      } else if (route === 'admin-users') {
+        setHeader(t('headerAdminUsers'));
+        renderAdminUsers();
+      }
+    }
+
+    document.querySelectorAll('[data-route]').forEach(el => {
+      el.addEventListener('click', () => navigate(el.dataset.route));
+    });
+
+    // --- 1. Manager Table ---
+    function initColumnSetup() {
+      const box = document.getElementById('col-checkboxes');
+      box.innerHTML = '';
+      colOrder.forEach(key => {
+        const div = document.createElement('div');
+        div.draggable = true;
+        div.dataset.key = key;
+        div.className = 'drag-item flex items-center space-x-2 cursor-move p-1.5 hover:bg-indigo-50 rounded';
+        div.innerHTML = `<span class="text-gray-400 select-none">⋮⋮</span>
+          <label class="flex items-center space-x-2 cursor-pointer w-full">
+            <input type="checkbox" ${visibleCols.includes(key) ? 'checked' : ''} data-toggle-col="${key}" class="rounded border-gray-300 text-indigo-600" />
+            <span class="text-gray-700 font-medium text-xs">${esc(colLabel(key))}</span>
+          </label>`;
+        box.appendChild(div);
+      });
+
+      let dragged = null;
+      box.querySelectorAll('.drag-item').forEach(item => {
+        item.addEventListener('dragstart', () => { dragged = item; item.classList.add('opacity-40'); });
+        item.addEventListener('dragend', () => { dragged = null; item.classList.remove('opacity-40'); });
+        item.addEventListener('dragover', e => e.preventDefault());
+        item.addEventListener('drop', e => {
+          e.preventDefault();
+          if (dragged && dragged !== item) {
+            item.before(dragged);
+            colOrder = [...box.querySelectorAll('.drag-item')].map(n => n.dataset.key);
+            renderManagerTable();
+          }
+        });
+      });
+
+      box.querySelectorAll('[data-toggle-col]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          visibleCols = [...box.querySelectorAll('[data-toggle-col]:checked')].map(c => c.dataset.toggleCol);
+          renderManagerTable();
+        });
+      });
+    }
+
+    document.getElementById('col-setup-btn').addEventListener('click', () => {
+      document.getElementById('col-setup-panel').classList.toggle('hidden');
+    });
+    document.getElementById('col-reset-btn').addEventListener('click', () => {
+      colOrder = [...COLUMN_KEYS];
+      visibleCols = [...COLUMN_KEYS];
+      initColumnSetup();
+      renderManagerTable();
+    });
+
+    function renderManagerTable() {
+      const q = (document.getElementById('mgr-search').value || '').trim().toLowerCase();
+      const st = document.getElementById('mgr-status-filter').value;
+      const filtered = state.applications.filter(a => {
+        if (st && a.status !== st) return false;
+        if (!q) return true;
+        return [L(a.full_name), a.phone, a.client_code, L(a.subject)].join(' ').toLowerCase().includes(q);
+      });
+
+      const thead = document.getElementById('mgr-thead-row');
+      thead.innerHTML = `<th class="px-4 py-3 text-center font-bold text-gray-600 sticky left-0 bg-gray-100 border-r z-10">${esc(t('colActions'))}</th>`;
+      colOrder.forEach(k => {
+        if (!visibleCols.includes(k)) return;
+        thead.innerHTML += `<th class="px-4 py-3 text-left font-bold text-gray-600">${esc(colLabel(k))}</th>`;
+      });
+
+      const tbody = document.getElementById('mgr-tbody');
+      tbody.innerHTML = '';
+      filtered.forEach(app => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-indigo-50 transition-colors';
+        const unreadHtml = app.unread > 0
+          ? `<span class="inline-flex items-center justify-center w-5 h-5 bg-red-500 text-white rounded-full text-xs font-bold">${app.unread}</span>` : '';
+        let html = `<td class="px-4 py-3 text-center sticky left-0 bg-white border-r z-10">
+          <div class="flex items-center justify-center gap-2">
+            <button type="button" onclick="openApp(${app.id})" class="text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1 rounded-md font-bold text-xs shadow-sm">${esc(t('btnOpen'))}</button>
+            ${unreadHtml}
+          </div></td>`;
+
+        const workersHtml = app.workers.length === 0 ? '<span class="text-gray-300 text-xs">—</span>' :
+          app.workers.map(w => {
+            const firstName = esc(L(w.name).split(' ')[0]);
+            return w.active
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-green-100 text-green-800 border border-green-300"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>${firstName}</span>`
+              : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-500 border border-gray-200"><span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>${firstName}</span>`;
+          }).join(' ');
+
+        const notesText = L(app.additional_info) || '—';
+        const statusText = dictLabel('status', app.status);
+
+        const cellMap = {
+          workers: workersHtml,
+          id: app.id,
+          date: esc(app.created_at),
+          type: `<span class="text-gray-500 uppercase text-xs font-bold">${esc(dictLabel('type', app.type))}</span>`,
+          status: `<span class="px-2 py-1 text-xs font-semibold rounded-full border ${STATUS_COLORS[app.status] || ''}">${esc(statusText)}</span>`,
+          name: `<span class="font-bold text-gray-800">${esc(L(app.full_name))}</span>`,
+          client_code: esc(app.client_code || '—'),
+          phone: esc(app.phone),
+          subject: esc(L(app.subject)),
+          company_name: esc(L(app.company_name) || '—'),
+          manager: `<span class="font-bold text-indigo-600">${esc(L(app.manager) || '—')}</span>`,
+          first_manager: esc(L(app.first_manager) || '—'),
+          source_channel: esc(dictLabel('source_channel', app.source_channel)),
+          department: esc(dictLabel('department', app.department)),
+          external_ref: `<span class="font-mono text-xs">${esc(app.external_ref || '—')}</span>`,
+          service_tier: esc(dictLabel('service_tier', app.service_tier)),
+          region: esc(app.region || '—'),
+          budget_limit: esc(app.budget_limit || '—'),
+          processed_date: esc(app.processed_date || '—'),
+          processed_time: esc(app.processed_time || '—'),
+          first_time: esc(app.first_time || '—'),
+          contact_email: esc(L(app.contact_email) || '—'),
+          secondary_email: esc(app.secondary_email || '—'),
+          batch_code: esc(app.batch_code || '—'),
+          account_number: `<span class="font-mono">${esc(app.account_number || '—')}</span>`,
+          external_url: app.external_url ? `<a href="${esc(app.external_url)}" target="_blank" rel="noopener" class="text-blue-500 hover:underline">${esc(t('linkText'))}</a>` : '—',
+          stage: esc(dictLabel('stage', app.stage)),
+          stage_date: esc(app.stage_date || '—'),
+          payment_status: esc(L(app.payment_status) || '—'),
+          price: `<span class="font-bold text-green-600">${esc(app.price || '—')}</span>`,
+          currency: esc(app.currency || '—'),
+          info: `<span class="text-xs text-gray-500">${esc(notesText.slice(0, 32))}${notesText.length > 32 ? '...' : ''}</span>`
+        };
+
+        colOrder.forEach(k => {
+          if (!visibleCols.includes(k)) return;
+          html += `<td class="px-4 py-3">${cellMap[k]}</td>`;
+        });
+        tr.innerHTML = html;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('mgr-search').addEventListener('input', renderManagerTable);
+    document.getElementById('mgr-status-filter').addEventListener('change', renderManagerTable);
+    document.getElementById('mgr-reset-filter').addEventListener('click', () => {
+      document.getElementById('mgr-search').value = '';
+      document.getElementById('mgr-status-filter').value = '';
+      renderManagerTable();
+    });
+
+    window.openApp = function(id) {
+      state.selectedAppId = id;
+      navigate('app-show', 'details');
+    };
+
+    // --- 2. Application Show + Chat ---
+    function setShowSubtab(tab) {
+      state.subtab = tab;
+      const isDetails = tab === 'details';
+      document.getElementById('show-pane-details').classList.toggle('hidden', !isDetails);
+      document.getElementById('show-pane-chat').classList.toggle('hidden', isDetails);
+      document.getElementById('show-tab-details').className = 'w-1/2 py-4 px-1 text-center border-b-2 font-medium text-sm transition ' +
+        (isDetails ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700');
+      document.getElementById('show-tab-chat').className = 'w-1/2 py-4 px-1 text-center border-b-2 font-medium text-sm transition flex items-center justify-center gap-2 ' +
+        (!isDetails ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700');
+      if (!isDetails) {
+        const app = currentApp();
+        app.unread = 0;
+        document.getElementById('show-unread-badge').classList.add('hidden');
+        renderChat();
+      }
+    }
+    document.getElementById('show-tab-details').addEventListener('click', () => setShowSubtab('details'));
+    document.getElementById('show-tab-chat').addEventListener('click', () => setShowSubtab('chat'));
+
+    function renderAppShow(subtab = 'details') {
+      const app = currentApp();
+      const banner = document.getElementById('show-status-banner');
+      banner.className = `${STATUS_COLORS[app.status] || 'bg-gray-50 border-gray-300 text-gray-700'} border-l-4 p-4 mb-6 rounded-r-lg flex justify-between items-center`;
+      document.getElementById('show-status-text').textContent = dictLabel('status', app.status);
+      document.getElementById('show-summary-name').textContent = L(app.full_name);
+      document.getElementById('show-summary-type').textContent = dictLabel('type', app.type);
+      document.getElementById('show-summary-subject').textContent = L(app.subject);
+      document.getElementById('show-summary-phone').textContent = app.phone;
+      document.getElementById('show-summary-telegram').textContent = L(app.telegram) || '—';
+      document.getElementById('show-summary-code').textContent = app.client_code || '—';
+      document.getElementById('show-summary-date').textContent = app.created_at;
+
+      const badge = document.getElementById('show-unread-badge');
+      badge.textContent = app.unread;
+      badge.classList.toggle('hidden', app.unread <= 0);
+
+      document.getElementById('work-timer-display').textContent = fmtSec(app.timerSeconds);
+      document.getElementById('btn-work-start').classList.toggle('hidden', state.timerRunning);
+      document.getElementById('btn-work-pause').classList.toggle('hidden', !state.timerRunning);
+      document.getElementById('work-timer-status').textContent = state.timerRunning ? t('timerRunning') : t('timerPaused');
+
+      document.getElementById('show-workers-badges').innerHTML = app.workers.length === 0
+        ? `<span class="text-xs text-gray-400">${esc(t('noActiveSessions'))}</span>`
+        : app.workers.map(w => w.active
+            ? `<span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border bg-green-100 text-green-800 border-green-300"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>${esc(L(w.name))} — ${esc(t('workerActive'))}</span>`
+            : `<span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border bg-gray-100 text-gray-500 border-gray-200"><span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>${esc(L(w.name))} — ${esc(t('workerPaused'))}</span>`
+          ).join('');
+
+      document.getElementById('show-export-time').textContent = app.sheet_exported_at
+        ? `${t('lastExportPrefix')} ${app.sheet_exported_at}`
+        : t('notExported');
+
+      const st = document.getElementById('manager-autosave-status');
+      st.textContent = t('autosaveEnabled');
+      st.className = 'text-sm text-gray-500 font-medium';
+
+      const form = document.getElementById('manager-update-form');
+      ['status','full_name','phone','telegram','subject','client_code','company_name','contact_email','secondary_email','account_number','external_url','budget_limit','payment_status','price','currency','source_channel','department','external_ref','service_tier','region','batch_code','stage','additional_info']
+        .forEach(k => { if (form.elements[k]) form.elements[k].value = L(app[k]) || ''; });
+
+      document.getElementById('show-autofields').innerHTML = [
+        [t('autoCurrentManager'), L(app.manager)], [t('autoStageDate'), app.stage_date], [t('autoProcessedDate'), app.processed_date],
+        [t('autoTime'), app.processed_time], [t('autoFirstManager'), L(app.first_manager)], [t('autoFirstExport'), app.first_time]
+      ].map(([l, v]) => `<div><span class="block text-xs text-gray-500 uppercase">${esc(l)}</span><span class="font-medium text-gray-800">${esc(v || '—')}</span></div>`).join('');
+
+      renderTemplates();
+      setShowSubtab(subtab);
+    }
+
+    function renderTemplates() {
+      const el = document.getElementById('templates-list');
+      el.innerHTML = '';
+      state.templates.forEach(tpl => {
+        const tag = document.createElement('span');
+        tag.className = 'inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 cursor-pointer hover:bg-indigo-100';
+        tag.textContent = `#${L(tpl.name)}`;
+        tag.addEventListener('click', () => {
+          const ta = document.getElementById('additional-info-textarea');
+          const txt = L(tpl.text);
+          ta.value = ta.value.trim() ? `${ta.value.trim()}\n${txt}` : txt;
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        el.appendChild(tag);
+      });
+    }
+
+    document.getElementById('save-template-btn').addEventListener('click', () => {
+      const ta = document.getElementById('additional-info-textarea');
+      const text = ta.value.trim();
+      if (!text) return;
+      const name = prompt(t('templatePrompt'));
+      if (!name || !name.trim()) return;
+      state.templates.push({ name: name.trim(), text });
+      renderTemplates();
+    });
+
+    document.getElementById('manager-update-form').addEventListener('input', (e) => {
+      const app = currentApp();
+      if (e.target.name && e.target.name in app) {
+        setL(app, e.target.name, e.target.value);
+        const st = document.getElementById('manager-autosave-status');
+        st.textContent = t('autosaveSaved');
+        st.className = 'text-sm text-green-600 font-medium';
+        if (e.target.name === 'status' || e.target.name === 'full_name') {
+          document.getElementById('show-status-text').textContent = dictLabel('status', app.status);
+          document.getElementById('show-status-banner').className = `${STATUS_COLORS[app.status] || ''} border-l-4 p-4 mb-6 rounded-r-lg flex justify-between items-center`;
+          document.getElementById('show-summary-name').textContent = L(app.full_name);
+          setHeader(
+            `${t('headerRequestPrefix')} #${app.id}: ${L(app.full_name)}`,
+            L(app.contact_email) || 'client@example.com',
+            `<button type="button" onclick="navigate('manager-table')" class="text-gray-500 hover:text-gray-700 text-sm font-bold">${esc(t('headerBackToTable'))}</button>`
+          );
+        }
+      }
+    });
+
+    document.getElementById('btn-export-sheets').addEventListener('click', () => {
+      const app = currentApp();
+      const now = new Date();
+      const stamp = `${String(now.getDate()).padStart(2,'0')}.${String(now.getMonth()+1).padStart(2,'0')}.${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      app.sheet_exported_at = stamp;
+      document.getElementById('show-export-time').textContent = `${t('lastExportPrefix')} ${stamp}`;
+      const fl = document.getElementById('show-flash');
+      fl.textContent = t('exportFlash');
+      fl.classList.remove('hidden');
+      setTimeout(() => fl.classList.add('hidden'), 3000);
+    });
+
+    document.getElementById('btn-work-start').addEventListener('click', () => {
+      state.timerRunning = true;
+      currentApp().activeWork = true;
+      document.getElementById('btn-work-start').classList.add('hidden');
+      document.getElementById('btn-work-pause').classList.remove('hidden');
+      document.getElementById('work-timer-status').textContent = t('timerRunning');
+      clearInterval(state.timerHandle);
+      state.timerHandle = setInterval(() => {
+        currentApp().timerSeconds++;
+        document.getElementById('work-timer-display').textContent = fmtSec(currentApp().timerSeconds);
+      }, 1000);
+    });
+
+    document.getElementById('btn-work-pause').addEventListener('click', () => {
+      state.timerRunning = false;
+      currentApp().activeWork = false;
+      clearInterval(state.timerHandle);
+      document.getElementById('btn-work-pause').classList.add('hidden');
+      document.getElementById('btn-work-start').classList.remove('hidden');
+      document.getElementById('work-timer-status').textContent = t('timerPaused');
+    });
+
+    function renderChat() {
+      const app = currentApp();
+      const box = document.getElementById('chat-messages');
+      if (!app.messages.length) {
+        box.innerHTML = `<p class="text-center text-gray-400 my-auto text-sm">${esc(t('chatEmpty'))}</p>`;
+        return;
+      }
+      box.innerHTML = app.messages.map(m => `
+        <div class="flex ${m.own ? 'justify-end' : 'justify-start'}">
+          <div class="${m.own ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'} p-3 rounded-lg shadow-sm max-w-sm text-sm">
+            <p class="text-[11px] font-semibold mb-1 ${m.own ? 'text-indigo-200' : 'text-gray-500'}">${esc(L(m.author))}</p>
+            <p>${esc(L(m.body))}</p>
+            <span class="text-xs ${m.own ? 'text-indigo-200' : 'text-gray-400'} mt-1 block text-right">${esc(m.time)}</span>
+          </div>
+        </div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('demo-chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('demo-chat-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const now = new Date();
+      currentApp().messages.push({
+        author: { en: I18N.en.chatCurrentManagerAuthor, ru: I18N.ru.chatCurrentManagerAuthor },
+        own: true,
+        manager: true,
+        body: txt,
+        time: `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`
+      });
+      inp.value = '';
+      renderChat();
+    });
+
+    // --- 3. Manager Board ---
+    function renderManagerBoard() {
+      const grid = document.getElementById('board-grid');
+      const items = state.applications.filter(a => a.status === 'pending' || a.status === 'special');
+      grid.innerHTML = items.map(app => `
+        <div onclick="openApp(${app.id})" class="cursor-pointer block rounded-xl shadow-sm border transition p-5 ${app.activeWork ? 'bg-green-50/70 border-green-300 ring-2 ring-green-200' : 'bg-white border-gray-100 hover:shadow-md hover:border-indigo-200'}">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${STATUS_COLORS[app.status] || ''}">${esc(dictLabel('status', app.status))}</span>
+              ${app.activeWork ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-green-100 text-green-800 border border-green-200"><span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>${esc(t('boardActiveBadge'))}</span>` : ''}
+            </div>
+            <span class="text-xs ${app.activeWork ? 'text-green-600 font-semibold' : 'text-gray-400'}">#${app.id}</span>
+          </div>
+          <p class="font-bold text-gray-900 text-base truncate">${esc(L(app.full_name))}</p>
+          <p class="text-xs text-gray-400 mt-0.5">${esc(app.created_at)} · ${esc(L(app.subject))}</p>
+          <div class="mt-4 flex items-center justify-between">
+            <span class="text-sm font-mono ${app.activeWork ? 'font-bold text-green-700' : 'text-gray-600'}">● ${fmtSec(app.timerSeconds)}</span>
+            <span class="text-xs text-indigo-600 font-semibold">${esc(t('btnOpenArrow'))}</span>
+          </div>
+        </div>`).join('');
+    }
+
+    // --- 4. Client Dashboard ---
+    function renderClientDash() {
+      document.getElementById('client-cards').innerHTML = state.applications.slice(0, 3).map(app => `
+        <div onclick="openApp(${app.id})" class="cursor-pointer bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6 border border-gray-100 hover:border-indigo-200 transition">
+          <div class="${STATUS_COLORS[app.status] || ''} border-l-4 p-4 flex justify-between items-center">
+            <p class="text-sm font-bold">${esc(t('requestStatus'))}</p>
+            <div class="flex items-center gap-3">
+              <p class="text-base font-bold">${esc(dictLabel('status', app.status))}</p>
+              ${app.unread > 0 ? `<span class="inline-flex items-center justify-center w-6 h-6 bg-red-500 text-white rounded-full text-xs font-bold">${app.unread}</span>` : ''}
+            </div>
+          </div>
+          <div class="p-6 flex flex-col-reverse md:flex-row justify-between items-start gap-6">
+            <div class="w-full md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div class="sm:col-span-2"><span class="block text-xs text-gray-400 uppercase">${esc(t('labelFullName'))}</span><span class="font-medium text-base text-gray-900">${esc(L(app.full_name))}</span></div>
+              <div><span class="block text-xs text-gray-400 uppercase">${esc(t('labelRequestType'))}</span><span class="font-medium">${esc(dictLabel('type', app.type))}</span></div>
+              <div><span class="block text-xs text-gray-400 uppercase">${esc(t('labelSubject'))}</span><span class="font-medium">${esc(L(app.subject))}</span></div>
+              <div><span class="block text-xs text-gray-400 uppercase">${esc(t('labelClientCode'))}</span><span class="font-medium">${esc(app.client_code || t('notSpecified'))}</span></div>
+              <div><span class="block text-xs text-gray-400 uppercase">${esc(t('labelPhone'))}</span><span class="font-medium">${esc(app.phone)}</span></div>
+              <div><span class="block text-xs text-gray-400 uppercase">${esc(t('labelSubmitted'))}</span><span class="font-medium">${esc(app.created_at.split(' ')[0])}</span></div>
+            </div>
+            <div class="w-28 h-28 bg-gray-100 rounded-xl flex items-center justify-center text-xs text-gray-400 shrink-0">${esc(t('attachment'))}</div>
+          </div>
+        </div>`).join('');
+    }
+
+    // --- 5. Create Application ---
+    document.getElementById('demo-create-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const nextId = Math.max(...state.applications.map(a => a.id)) + 1;
+      state.applications.unshift({
+        id: nextId, created_at: '01.12.2026 20:15', type: fd.get('type') || 'standard', status: 'pending',
+        full_name: fd.get('full_name'), client_code: fd.get('client_code') || `CL-000${nextId}`,
+        phone: `${fd.get('country_code') || '+43'} ${fd.get('phone')}`, telegram: fd.get('telegram') || '',
+        subject: fd.get('subject'), company_name: '', manager: '', first_manager: '', source_channel: 'website',
+        department: '', external_ref: '', service_tier: '', region: '', budget_limit: '',
+        processed_date: '', processed_time: '', first_time: '', sheet_exported_at: null,
+        contact_email: fd.get('contact_email') || '', secondary_email: '', batch_code: '',
+        account_number: '', external_url: '', stage: 'new', stage_date: '01.12.2026',
+        payment_status: '', price: '', currency: '', additional_info: '',
+        unread: 0, timerSeconds: 0, activeWork: false, workers: [], messages: []
+      });
+      e.target.reset();
+      state.selectedAppId = nextId;
+      navigate('manager-table');
+    });
+
+    // --- 6. Admin Panel ---
+    function renderAdminStats() {
+      const mode = document.getElementById('admin-mode').value;
+      const scope = document.getElementById('admin-scope').value;
+      const scopeLabel = scope === 'all'
+        ? t('scopePillAll')
+        : `${t('scopePillIndividual')} (${scope === 'alex' ? t('scopeShortAlex') : t('scopeShortAnna')})`;
+      document.getElementById('stat-mode-pill').textContent = scopeLabel;
+      const wrap = document.getElementById('admin-stats-table-wrap');
+
+      if (mode === 'applications') {
+        wrap.innerHTML = `<table class="min-w-full text-xs whitespace-nowrap">
+          <thead class="bg-gray-100/70"><tr>
+            <th class="px-3 py-2 text-left">${esc(t('statDate'))}</th><th class="px-3 py-2 text-left">ID</th><th class="px-3 py-2 text-left">${esc(t('labelFullName'))}</th>
+            <th class="px-3 py-2 text-left">${esc(t('labelPhone'))}</th><th class="px-3 py-2 text-left">${esc(colLabel('status'))}</th><th class="px-3 py-2 text-left">${esc(t('statAssignee'))}</th>
+            <th class="px-3 py-2 text-left">${esc(t('statTimeByMgr'))}</th><th class="px-3 py-2 text-left">${esc(t('statReqTime'))}</th>
+          </tr></thead>
+          <tbody>${state.applications.map(a => {
+            const mgr = L(a.manager);
+            return `<tr class="border-t">
+              <td class="px-3 py-2">${esc(a.created_at)}</td><td class="px-3 py-2 font-semibold">${a.id}</td><td class="px-3 py-2">${esc(L(a.full_name))}</td>
+              <td class="px-3 py-2">${esc(a.phone)}</td><td class="px-3 py-2">${esc(dictLabel('status', a.status))}</td><td class="px-3 py-2">${esc(mgr || '—')}</td>
+              <td class="px-3 py-2">${mgr ? esc(mgr.split(' ')[0]) + ': ' + fmtSec(a.timerSeconds) : '—'}</td>
+              <td class="px-3 py-2 font-mono">${fmtSec(a.timerSeconds)}</td>
+            </tr>`;
+          }).join('')}</tbody></table>`;
+      } else {
+        const rows = mode === 'month'
+          ? [['11.2026', 84, '28.0', 58, '19.3', 14, '4.7', 12, '00:15:12', '69.0%'], ['10.2026', 76, '25.3', 51, '17.0', 15, '5.0', 10, '00:16:40', '67.1%']]
+          : [['28.11.2026', 14, '4.7', 10, '3.3', 2, '0.7', 2, '00:14:20', '71.4%'], ['27.11.2026', 18, '6.0', 13, '4.3', 3, '1.0', 2, '00:16:05', '72.2%'], ['26.11.2026', 12, '4.0', 8, '2.7', 2, '0.7', 2, '00:13:50', '66.7%']];
+        wrap.innerHTML = `<table class="min-w-full text-xs whitespace-nowrap">
+          <thead class="bg-gray-100/70"><tr>
+            <th class="px-3 py-2 text-left">${esc(mode === 'month' ? t('statPeriod') : t('statDate'))}</th>
+            <th class="px-3 py-2 text-right">${esc(t('statTotalSum'))}</th><th class="px-3 py-2 text-right">${esc(t('statTotalAvg'))}</th>
+            <th class="px-3 py-2 text-right text-green-700">${esc(t('statOkSum'))}</th><th class="px-3 py-2 text-right">${esc(t('statOkAvg'))}</th>
+            <th class="px-3 py-2 text-right text-red-700">${esc(t('statFailSum'))}</th><th class="px-3 py-2 text-right">${esc(t('statFailAvg'))}</th>
+            <th class="px-3 py-2 text-right text-amber-700">${esc(t('statInWork'))}</th><th class="px-3 py-2 text-right">${esc(t('statAvgTime'))}</th><th class="px-3 py-2 text-right">${esc(t('statConv'))}</th>
+          </tr></thead>
+          <tbody>${rows.map(r => `<tr class="border-t">
+            <td class="px-3 py-2 font-semibold">${r[0]}</td><td class="px-3 py-2 text-right">${r[1]}</td><td class="px-3 py-2 text-right">${r[2]}</td>
+            <td class="px-3 py-2 text-right text-green-700">${r[3]}</td><td class="px-3 py-2 text-right">${r[4]}</td>
+            <td class="px-3 py-2 text-right text-red-700">${r[5]}</td><td class="px-3 py-2 text-right">${r[6]}</td>
+            <td class="px-3 py-2 text-right text-amber-700">${r[7]}</td><td class="px-3 py-2 text-right font-mono">${r[8]}</td>
+            <td class="px-3 py-2 text-right font-semibold">${r[9]}</td>
+          </tr>`).join('')}</tbody></table>`;
+      }
+    }
+    document.getElementById('admin-mode').addEventListener('change', renderAdminStats);
+    document.getElementById('admin-scope').addEventListener('change', renderAdminStats);
+
+    // --- 7. Admin Users ---
+    function renderAdminUsers() {
+      document.getElementById('demo-users-tbody').innerHTML = state.users.map(u => `
+        <tr>
+          <td class="px-4 py-3">${u.id}</td>
+          <td class="px-4 py-3 font-medium">${esc(L(u.name))}</td>
+          <td class="px-4 py-3">${esc(u.email)}</td>
+          <td class="px-4 py-3"><button type="button" onclick="toggleMgr(${u.id})" class="px-3 py-1 rounded text-xs font-semibold ${u.is_manager ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-700'}">${esc(u.is_manager ? t('roleRevoke') : t('roleGrant'))}</button></td>
+          <td class="px-4 py-3">${u.is_admin ? `<span class="px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-xs font-semibold">${esc(t('yes'))}</span>` : '<span class="text-gray-400">—</span>'}</td>
+          <td class="px-4 py-3 text-xs text-gray-400">${u.is_admin ? esc(t('protected')) : `<button type="button" onclick="delUser(${u.id})" class="px-3 py-1 rounded bg-red-100 text-red-700 font-semibold">${esc(t('btnDelete'))}</button>`}</td>
+        </tr>`).join('');
+    }
+    window.toggleMgr = (id) => { const u = state.users.find(x => x.id === id); if (u) { u.is_manager = !u.is_manager; renderAdminUsers(); } };
+    window.delUser = (id) => { state.users = state.users.filter(x => x.id !== id); renderAdminUsers(); };
+    document.getElementById('demo-user-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const nextUserId = Math.max(0, ...state.users.map(u => u.id)) + 1;
+      state.users.push({ id: nextUserId, name: fd.get('name'), email: fd.get('email'), is_manager: fd.get('is_manager') === 'on', is_admin: false });
+      e.target.reset();
+      renderAdminUsers();
+    });
+
+    // Init & query param support (?view=manager-table|app-show|manager-board|client-dash|app-create|admin-panel|admin-users|welcome&subtab=details|chat&lang=en|ru)
+    const params = new URLSearchParams(location.search);
+    const startLang = (params.get('lang') || 'en').toLowerCase() === 'ru' ? 'ru' : 'en';
+    const startView = params.get('view') || 'manager-table';
+    const startSub = params.get('subtab') || 'details';
+    state.route = startView;
+    state.subtab = startSub;
+    setLanguage(startLang, false);
+  </script>
+</body>
+</html>
